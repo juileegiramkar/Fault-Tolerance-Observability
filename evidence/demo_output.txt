@@ -1,0 +1,75 @@
+Health: {'status': 'ok'} {'delay_seconds': 0.0, 'status': 'ok'}
+
+=== PHASE 1 - Normal operation ===
+  POST /checkout -> HTTP 200 in    11.1 ms  trace_id=6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec
+    {"order_id": "ok-order-1", "payment": {"payment_id": "a80a708e", "status": "approved", "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec"}, "status": "confirmed", "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec"}
+  POST /checkout -> HTTP 200 in    33.3 ms  trace_id=8be8320c-7f5a-4a4d-aeaf-57474c6ece7e
+    {"order_id": "ok-order-2", "payment": {"payment_id": "2e877d5c", "status": "approved", "trace_id": "8be8320c-7f5a-4a4d-aeaf-57474c6ece7e"}, "status": "confirmed", "trace_id": "8be8320c-7f5a-4a4d-aeaf-57474c6ece7e"}
+  POST /checkout -> HTTP 200 in    33.7 ms  trace_id=2f2afa1c-4006-42c9-bcb5-90ae4fbdf318
+    {"order_id": "ok-order-3", "payment": {"payment_id": "cee4c11e", "status": "approved", "trace_id": "2f2afa1c-4006-42c9-bcb5-90ae4fbdf318"}, "status": "confirmed", "trace_id": "2f2afa1c-4006-42c9-bcb5-90ae4fbdf318"}
+  POST /checkout -> HTTP 200 in    32.7 ms  trace_id=3350fa27-d423-4521-8034-a41ce75d1ca3
+    {"order_id": "ok-order-4", "payment": {"payment_id": "64527f79", "status": "approved", "trace_id": "3350fa27-d423-4521-8034-a41ce75d1ca3"}, "status": "confirmed", "trace_id": "3350fa27-d423-4521-8034-a41ce75d1ca3"}
+  POST /checkout -> HTTP 200 in    32.3 ms  trace_id=6fe6a0e4-17b7-4ca0-baca-45d00693f15b
+    {"order_id": "ok-order-5", "payment": {"payment_id": "ea6519a1", "status": "approved", "trace_id": "6fe6a0e4-17b7-4ca0-baca-45d00693f15b"}, "status": "confirmed", "trace_id": "6fe6a0e4-17b7-4ca0-baca-45d00693f15b"}
+
+  phase summary: 5/5 succeeded, phase error rate = 0%, phase avg latency = 28.6 ms
+
+  [metrics after PHASE 1 - Normal operation] (cumulative, from GET http://127.0.0.1:5001/metrics)
+    checkout_requests_total{outcome="success"} = 5
+    checkout_requests_total{outcome="failure"} = 0
+    checkout_payment_timeouts_total           = 0
+    cumulative error rate                     = 0.0%
+    cumulative avg latency                    = 25.1 ms
+
+>>> Injecting 5s delay into Payment Service (Checkout timeout is 2s)
+    {'delay_seconds': 5.0}
+
+=== PHASE 2 - Payment delay (failure) ===
+  POST /checkout -> HTTP 504 in  2028.0 ms  trace_id=325b9995-1d47-4b49-b022-7b87740efe51
+    {"error": "payment service timeout", "status": "failed", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51"}
+  POST /checkout -> HTTP 504 in  2015.6 ms  trace_id=de9c909a-922f-40c5-ad84-245b9387059e
+    {"error": "payment service timeout", "status": "failed", "trace_id": "de9c909a-922f-40c5-ad84-245b9387059e"}
+  POST /checkout -> HTTP 504 in  2016.4 ms  trace_id=20f169ba-cd53-457e-afa3-6538830465a6
+    {"error": "payment service timeout", "status": "failed", "trace_id": "20f169ba-cd53-457e-afa3-6538830465a6"}
+
+  phase summary: 0/3 succeeded, phase error rate = 100%, phase avg latency = 2020.0 ms
+
+  [metrics after PHASE 2 - Payment delay (failure)] (cumulative, from GET http://127.0.0.1:5001/metrics)
+    checkout_requests_total{outcome="success"} = 5
+    checkout_requests_total{outcome="failure"} = 3
+    checkout_payment_timeouts_total           = 3
+    cumulative error rate                     = 37.5%
+    cumulative avg latency                    = 771.3 ms
+
+  Checkout still running after timeouts: {'status': 'ok'}
+
+>>> Removing Payment Service delay
+    {'delay_seconds': 0.0}
+
+=== PHASE 3 - Recovery ===
+  POST /checkout -> HTTP 200 in     9.4 ms  trace_id=a769b15c-dbd1-4d4a-85c3-bc2b0bd6480f
+    {"order_id": "recover-order-1", "payment": {"payment_id": "502bdcfd", "status": "approved", "trace_id": "a769b15c-dbd1-4d4a-85c3-bc2b0bd6480f"}, "status": "confirmed", "trace_id": "a769b15c-dbd1-4d4a-85c3-bc2b0bd6480f"}
+  POST /checkout -> HTTP 200 in     5.5 ms  trace_id=bef5b904-8d26-407e-b4ee-aa898dfdd272
+    {"order_id": "recover-order-2", "payment": {"payment_id": "9a8469e0", "status": "approved", "trace_id": "bef5b904-8d26-407e-b4ee-aa898dfdd272"}, "status": "confirmed", "trace_id": "bef5b904-8d26-407e-b4ee-aa898dfdd272"}
+  POST /checkout -> HTTP 200 in     5.4 ms  trace_id=24ee8908-1ef9-43d6-a82c-b1bb1e6ecfc3
+    {"order_id": "recover-order-3", "payment": {"payment_id": "70dec88e", "status": "approved", "trace_id": "24ee8908-1ef9-43d6-a82c-b1bb1e6ecfc3"}, "status": "confirmed", "trace_id": "24ee8908-1ef9-43d6-a82c-b1bb1e6ecfc3"}
+  POST /checkout -> HTTP 200 in     5.8 ms  trace_id=f34215dd-a951-4ada-bb80-45643f11007e
+    {"order_id": "recover-order-4", "payment": {"payment_id": "8d1631b4", "status": "approved", "trace_id": "f34215dd-a951-4ada-bb80-45643f11007e"}, "status": "confirmed", "trace_id": "f34215dd-a951-4ada-bb80-45643f11007e"}
+  POST /checkout -> HTTP 200 in     5.2 ms  trace_id=38e14b16-5bea-407c-8cbf-87bc8f51e376
+    {"order_id": "recover-order-5", "payment": {"payment_id": "26cad11e", "status": "approved", "trace_id": "38e14b16-5bea-407c-8cbf-87bc8f51e376"}, "status": "confirmed", "trace_id": "38e14b16-5bea-407c-8cbf-87bc8f51e376"}
+
+  phase summary: 5/5 succeeded, phase error rate = 0%, phase avg latency = 6.3 ms
+
+  [metrics after PHASE 3 - Recovery] (cumulative, from GET http://127.0.0.1:5001/metrics)
+    checkout_requests_total{outcome="success"} = 10
+    checkout_requests_total{outcome="failure"} = 3
+    checkout_payment_timeouts_total           = 3
+    cumulative error rate                     = 23.1%
+    cumulative avg latency                    = 476.0 ms
+
+=== Following trace_id=325b9995-1d47-4b49-b022-7b87740efe51 across both services ===
+  checkout.log: {"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "checkout_started", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "order_id": "fail-order-1", "amount": 49.99}
+  checkout.log: {"ts": "2026-11-29T16:42:09", "service": "checkout", "event": "payment_timeout", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-1", "amount": 49.99}
+  checkout.log: {"ts": "2026-11-29T16:42:09", "service": "checkout", "event": "request_completed", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "path": "/checkout", "status": 504, "latency_ms": 2025.2, "outcome": "failure"}
+  payment.log: {"ts": "2026-11-29T16:42:07", "service": "payment", "event": "payment_started", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "order_id": "fail-order-1", "amount": 49.99, "injected_delay_s": 5.0}
+  payment.log: {"ts": "2026-11-29T16:42:12", "service": "payment", "event": "request_completed", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "path": "/pay", "status": 200, "latency_ms": 5000.8, "outcome": "success"}
