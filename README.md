@@ -148,7 +148,7 @@ Filtering both log files for `trace_id=325b9995-1d47-4b49-b022-7b87740efe51` rec
 16:42:07  checkout  checkout_started    order fail-order-1
 16:42:07  payment   payment_started     injected_delay_s: 5.0        <- Payment got the call and is sleeping
 16:42:09  checkout  payment_timeout     level ERROR, timeout_s 2.0   <- Checkout gives up after 2 s
-16:42:09  checkout  request_completed   status 504, latency_ms 2027, outcome failure
+16:42:09  checkout  request_completed   status 504, latency_ms 2025.2, outcome failure
 16:42:12  payment   request_completed   status 200, latency_ms 5000.8, outcome success   <- Payment finishes 3 s too late
 ```
 
