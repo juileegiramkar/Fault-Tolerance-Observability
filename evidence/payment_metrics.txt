@@ -1,5 +1,5 @@
-payment_requests_total{outcome="success"} 13.0
-payment_requests_created{outcome="success"} 1.7959993270306878e+09
+﻿payment_requests_total{outcome="success"} 13.0
+payment_requests_created{outcome="success"} 1.7959999428925433e+09
 payment_request_latency_seconds_bucket{le="0.005"} 10.0
 payment_request_latency_seconds_bucket{le="0.01"} 10.0
 payment_request_latency_seconds_bucket{le="0.025"} 10.0
@@ -16,5 +16,5 @@ payment_request_latency_seconds_bucket{le="7.5"} 13.0
 payment_request_latency_seconds_bucket{le="10.0"} 13.0
 payment_request_latency_seconds_bucket{le="+Inf"} 13.0
 payment_request_latency_seconds_count 13.0
-payment_request_latency_seconds_sum 15.00636869983282
-payment_request_latency_seconds_created 1.795999325438512e+09
+payment_request_latency_seconds_sum 15.012164800078608
+payment_request_latency_seconds_created 1.7959999414681983e+09

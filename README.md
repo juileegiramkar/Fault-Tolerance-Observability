@@ -37,7 +37,7 @@ payment_service.py      Payment Service (port 5002) with delay injection
 demo.py                 Runs the three phases: success, failure, recovery
 run_demo.sh             One command: starts both services, runs demo.py, saves evidence/
 requirements.txt
-evidence/               Captured output from a real run (see below)
+evidence/               Screenshots + logs/metrics captured from one real run (see below)
 ```
 
 ## Running it
@@ -71,10 +71,11 @@ curl localhost:5001/metrics
 Or, with both services still running, run the full scripted scenario:
 
 ```powershell
-.venv\Scripts\python demo.py
+.venv\Scripts\python demo.py                      # all phases
+.venv\Scripts\python demo.py --phase success      # or one at a time: success | failure | recovery | trace
 ```
 
-When a service's output is redirected to a file, the `demo.py` trace lookup reads `logs/checkout.log` and `logs/payment.log`. Option B handles this for you.
+Each service prints its JSON logs to its terminal and also writes them to `logs/checkout.log` / `logs/payment.log`. The `demo.py` trace lookup reads those files.
 
 ### Option B: one command (Git Bash / macOS / Linux)
 
@@ -88,78 +89,71 @@ This starts both services with their logs going to `logs/`, runs `demo.py`, save
 
 ## Results
 
-Everything below is copied from a real run. The complete files are in [`evidence/`](evidence/):
+All the evidence below comes from **one run on my machine** (Windows 11, Python 3.13). Each screenshot was taken during that run and shows three terminals:
+
+- **top-left:** Payment Service logs
+- **bottom-left:** Checkout Service logs
+- **right:** the client (`demo.py --phase ...`)
+
+The same run's text output is in [`evidence/`](evidence/):
 [`demo_output.txt`](evidence/demo_output.txt), [`checkout.log`](evidence/checkout.log), [`payment.log`](evidence/payment.log), [`checkout_metrics.txt`](evidence/checkout_metrics.txt), [`payment_metrics.txt`](evidence/payment_metrics.txt).
 
 ### 1. Successful Checkout → Payment request
 
-Client response:
+![Successful requests](evidence/screenshots/01-success.png)
+
+The client gets HTTP 200 with `"status": "confirmed"` and the payment approved. Each response carries the trace ID, and the same `trace_id` shows up in both services' logs. Here is one request (`ok-order-1`):
 
 ```
-POST /checkout -> HTTP 200 in 11.1 ms  trace_id=6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec
-{"order_id": "ok-order-1", "payment": {"payment_id": "...", "status": "approved",
- "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec"}, "status": "confirmed",
- "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec"}
+checkout.log  {"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "checkout_started", "trace_id": "341f6fb4-0d09-4a33-aba2-0350a6cfb6c2", "order_id": "ok-order-1", "amount": 49.99}
+payment.log   {"ts": "2026-11-29T16:52:22", "service": "payment", "event": "payment_started", "trace_id": "341f6fb4-0d09-4a33-aba2-0350a6cfb6c2", "order_id": "ok-order-1", "amount": 49.99, "injected_delay_s": 0.0}
+payment.log   {"ts": "2026-11-29T16:52:22", "service": "payment", "event": "request_completed", "trace_id": "341f6fb4-0d09-4a33-aba2-0350a6cfb6c2", "path": "/pay", "status": 200, "latency_ms": 0.7, "outcome": "success"}
+checkout.log  {"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "request_completed", "trace_id": "341f6fb4-0d09-4a33-aba2-0350a6cfb6c2", "path": "/checkout", "status": 200, "latency_ms": 27.4, "outcome": "success"}
 ```
 
-The same `trace_id` appears in the logs of both services:
-
-```
-checkout.log  {"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "checkout_started", "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec", "order_id": "ok-order-1", "amount": 49.99}
-payment.log   {"ts": "2026-11-29T16:42:07", "service": "payment", "event": "payment_started", "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec", "order_id": "ok-order-1", "amount": 49.99, "injected_delay_s": 0.0}
-payment.log   {"ts": "2026-11-29T16:42:07", "service": "payment", "event": "request_completed", "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec", "path": "/pay", "status": 200, "latency_ms": 0.3, "outcome": "success"}
-checkout.log  {"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "request_completed", "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec", "path": "/checkout", "status": 200, "latency_ms": 8.6, "outcome": "success"}
-```
-
-Phase 1 summary: **5/5 succeeded, error rate 0%, average latency 28.6 ms.**
+Phase 1 summary: **5/5 succeeded, error rate 0%, average latency 19.7 ms.**
 
 ### 2. Failure test: Payment delay (5 s) longer than the Checkout timeout (2 s)
+
+![Timeout failure](evidence/screenshots/02-timeout-failure.png)
 
 ```
 >>> Injecting 5s delay into Payment Service (Checkout timeout is 2s)
     {'delay_seconds': 5.0}
 
 === PHASE 2 - Payment delay (failure) ===
-  POST /checkout -> HTTP 504 in  2028.0 ms  trace_id=325b9995-1d47-4b49-b022-7b87740efe51
-    {"error": "payment service timeout", "status": "failed", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51"}
-  POST /checkout -> HTTP 504 in  2015.6 ms  trace_id=de9c909a-922f-40c5-ad84-245b9387059e
-  POST /checkout -> HTTP 504 in  2016.4 ms  trace_id=20f169ba-cd53-457e-afa3-6538830465a6
+  POST /checkout -> HTTP 504 in  2027.9 ms  trace_id=ff43b7b7-e506-474e-be23-bbae911ce267
+    {"error": "payment service timeout", "status": "failed", "trace_id": "ff43b7b7-e506-474e-be23-bbae911ce267"}
+  POST /checkout -> HTTP 504 in  2017.1 ms  trace_id=184ee497-0fa5-474e-880d-4b155ea330c2
+  POST /checkout -> HTTP 504 in  2015.9 ms  trace_id=3ba405ef-6cfe-440d-91d6-4c8932bcc0e9
 
-  phase summary: 0/3 succeeded, phase error rate = 100%, phase avg latency = 2020.0 ms
+  phase summary: 0/3 succeeded, phase error rate = 100%, phase avg latency = 2020.3 ms
 
   Checkout still running after timeouts: {'status': 'ok'}
 ```
 
-- **Checkout detects the timeout.** Each request gives up after about 2 s and returns HTTP 504 `payment service timeout`. It does not hang for the full 5 s.
-- **The service keeps running.** `GET /health` returns `ok` right after the failures, and Phase 3 is served by the same process.
-- **The logs clearly show the failed requests.** Here are Checkout's `ERROR` lines:
+- **Checkout detects the timeout.** Each request gives up after about 2 s and returns HTTP 504 `payment service timeout`. It does not wait for the full 5 s.
+- **The service keeps running.** `GET /health` returns `ok` right after the failures, and the same Checkout process (same window) serves Phase 3.
+- **The logs clearly show the failed requests.** These are Checkout's `ERROR` lines, visible in the bottom-left window:
 
 ```
-{"ts": "2026-11-29T16:42:09", "service": "checkout", "event": "payment_timeout", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-1", "amount": 49.99}
-{"ts": "2026-11-29T16:42:11", "service": "checkout", "event": "payment_timeout", "trace_id": "de9c909a-922f-40c5-ad84-245b9387059e", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-2", "amount": 49.99}
-{"ts": "2026-11-29T16:42:13", "service": "checkout", "event": "payment_timeout", "trace_id": "20f169ba-cd53-457e-afa3-6538830465a6", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-3", "amount": 49.99}
+{"ts": "2026-11-29T16:52:28", "service": "checkout", "event": "payment_timeout", "trace_id": "ff43b7b7-e506-474e-be23-bbae911ce267", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-1", "amount": 49.99}
+{"ts": "2026-11-29T16:52:30", "service": "checkout", "event": "payment_timeout", "trace_id": "184ee497-0fa5-474e-880d-4b155ea330c2", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-2", "amount": 49.99}
+{"ts": "2026-11-29T16:52:32", "service": "checkout", "event": "payment_timeout", "trace_id": "3ba405ef-6cfe-440d-91d6-4c8932bcc0e9", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-3", "amount": 49.99}
 ```
 
 #### Following one failed request across both services by trace ID
 
-Filtering both log files for `trace_id=325b9995-1d47-4b49-b022-7b87740efe51` reconstructs the whole story:
+![Trace across services](evidence/screenshots/04-trace-across-services.png)
+
+`demo.py --phase trace` searches both log files for the last timed-out request, `trace_id=3ba405ef-6cfe-440d-91d6-4c8932bcc0e9`:
 
 ```
-16:42:07  checkout  checkout_started    order fail-order-1
-16:42:07  payment   payment_started     injected_delay_s: 5.0        <- Payment got the call and is sleeping
-16:42:09  checkout  payment_timeout     level ERROR, timeout_s 2.0   <- Checkout gives up after 2 s
-16:42:09  checkout  request_completed   status 504, latency_ms 2025.2, outcome failure
-16:42:12  payment   request_completed   status 200, latency_ms 5000.8, outcome success   <- Payment finishes 3 s too late
-```
-
-The raw lines (printed by `demo.py`, see `evidence/demo_output.txt`):
-
-```
-checkout.log: {"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "checkout_started", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "order_id": "fail-order-1", "amount": 49.99}
-checkout.log: {"ts": "2026-11-29T16:42:09", "service": "checkout", "event": "payment_timeout", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-1", "amount": 49.99}
-checkout.log: {"ts": "2026-11-29T16:42:09", "service": "checkout", "event": "request_completed", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "path": "/checkout", "status": 504, ...}
-payment.log:  {"ts": "2026-11-29T16:42:07", "service": "payment", "event": "payment_started", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "order_id": "fail-order-1", "amount": 49.99, "injected_delay_s": 5.0}
-payment.log:  {"ts": "2026-11-29T16:42:12", "service": "payment", "event": "request_completed", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "path": "/pay", "status": 200, "latency_ms": 5000.8, ...}
+16:52:30  checkout  checkout_started    order fail-order-3
+16:52:30  payment   payment_started     injected_delay_s: 5.0        <- Payment got the call and is sleeping
+16:52:32  checkout  payment_timeout     level ERROR, timeout_s 2.0   <- Checkout gives up after 2 s
+16:52:32  checkout  request_completed   status 504, latency_ms 2012.2, outcome failure
+16:52:35  payment   request_completed   status 200, latency_ms 5000.6, outcome success   <- Payment finishes 3 s too late
 ```
 
 This trace shows something neither service shows alone. Payment considers the request a *success* (200), but the customer got a *failure* (504). The root cause is Payment's latency, not a Payment error.
@@ -167,54 +161,42 @@ This trace shows something neither service shows alone. Payment considers the re
 You can do this lookup on any log file:
 
 ```powershell
-Select-String 325b9995-1d47-4b49-b022-7b87740efe51 evidence\checkout.log, evidence\payment.log
+Select-String 3ba405ef-6cfe-440d-91d6-4c8932bcc0e9 evidence\checkout.log, evidence\payment.log
 ```
 
 ### 3. Recovery: delay removed
+
+![Recovery](evidence/screenshots/03-recovery.png)
 
 ```
 >>> Removing Payment Service delay
     {'delay_seconds': 0.0}
 
 === PHASE 3 - Recovery ===
-  POST /checkout -> HTTP 200 in     9.4 ms  trace_id=a769b15c-dbd1-4d4a-85c3-bc2b0bd6480f
-  POST /checkout -> HTTP 200 in     5.5 ms  trace_id=bef5b904-8d26-407e-b4ee-aa898dfdd272
-  POST /checkout -> HTTP 200 in     5.4 ms  trace_id=24ee8908-1ef9-43d6-a82c-b1bb1e6ecfc3
-  POST /checkout -> HTTP 200 in     5.8 ms  trace_id=f34215dd-a951-4ada-bb80-45643f11007e
-  POST /checkout -> HTTP 200 in     5.2 ms  trace_id=38e14b16-5bea-407c-8cbf-87bc8f51e376
+  POST /checkout -> HTTP 200 in    30.0 ms  trace_id=07c9f795-de2f-4366-a034-47ec41ad2713
+  POST /checkout -> HTTP 200 in    33.3 ms  trace_id=5978b64e-3661-4e22-b3db-08315a06223c
+  POST /checkout -> HTTP 200 in    15.3 ms  trace_id=1c317b32-1a17-438c-a149-23e58a760902
+  POST /checkout -> HTTP 200 in    33.2 ms  trace_id=022dfb05-327b-42cb-8071-cc4e20f9a06e
+  POST /checkout -> HTTP 200 in    33.6 ms  trace_id=95896e7d-ef2d-4147-af63-626c1b34e3d3
 
-  phase summary: 5/5 succeeded, phase error rate = 0%, phase avg latency = 6.3 ms
+  phase summary: 5/5 succeeded, phase error rate = 0%, phase avg latency = 29.1 ms
 ```
 
 ### Metrics across the three phases
+
+![Metrics](evidence/screenshots/05-metrics.png)
 
 Taken from `GET /metrics` on Checkout after each phase:
 
 | After phase | success | failure | timeouts | Error rate (that phase) | Avg latency (that phase) | Cumulative error rate |
 |---|---|---|---|---|---|---|
-| 1. Normal | 5 | 0 | 0 | **0%** | **28.6 ms** | 0.0% |
-| 2. Payment delayed | 5 | 3 | 3 | **100%** | **2020.0 ms** | 37.5% |
-| 3. Recovered | 10 | 3 | 3 | **0%** | **6.3 ms** | 23.1% ↓ |
+| 1. Normal | 5 | 0 | 0 | **0%** | **19.7 ms** | 0.0% |
+| 2. Payment delayed | 5 | 3 | 3 | **100%** | **2020.3 ms** | 37.5% |
+| 3. Recovered | 10 | 3 | 3 | **0%** | **29.1 ms** | 23.1% ↓ |
 
-The error rate falls back to 0% for new requests, and the cumulative error rate keeps dropping (37.5% → 23.1%) as successful requests accumulate. Latency returns from about 2 s to a few milliseconds.
+The error rate falls back to 0% for new requests, and the cumulative error rate keeps dropping (37.5% → 23.1%) as successful requests accumulate. Latency returns from about 2 s to the normal 20–30 ms range.
 
-The latency histogram shows the same thing. Ten requests finished in under 50 ms, and the three timeouts landed in the 1–2.5 s bucket. On the Payment side, the three delayed calls landed in the 5–7.5 s bucket.
-
-```
-# evidence/checkout_metrics.txt
-checkout_requests_total{outcome="success"} 10.0
-checkout_requests_total{outcome="failure"} 3.0
-checkout_payment_timeouts_total 3.0
-checkout_request_latency_seconds_bucket{le="0.05"} 10.0
-checkout_request_latency_seconds_bucket{le="1.0"} 10.0
-checkout_request_latency_seconds_bucket{le="2.5"} 13.0
-checkout_request_latency_seconds_count 13.0
-
-# evidence/payment_metrics.txt
-payment_requests_total{outcome="success"} 13.0
-payment_request_latency_seconds_bucket{le="5.0"} 10.0
-payment_request_latency_seconds_bucket{le="7.5"} 13.0
-```
+The latency histograms tell the same story. On Checkout, 10 requests finished in under 50 ms and the 3 timeouts landed in the 1–2.5 s bucket. On Payment, the 3 delayed calls landed in the 5–7.5 s bucket. See [`checkout_metrics.txt`](evidence/checkout_metrics.txt) and [`payment_metrics.txt`](evidence/payment_metrics.txt).
 
 ---
 

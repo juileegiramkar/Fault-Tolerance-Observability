@@ -5,8 +5,8 @@ cd "$(dirname "$0")"
 PY=${PY:-.venv/Scripts/python}; [ -x "$PY" ] || PY=.venv/bin/python
 mkdir -p logs evidence && rm -f logs/*.log
 export PYTHONUNBUFFERED=1
-"$PY" payment_service.py  > logs/payment.log  2>&1 & P1=$!
-"$PY" checkout_service.py > logs/checkout.log 2>&1 & P2=$!
+"$PY" payment_service.py  > /dev/null 2>&1 & P1=$!
+"$PY" checkout_service.py > /dev/null 2>&1 & P2=$!
 trap 'kill $P1 $P2 2>/dev/null' EXIT
 for i in $(seq 1 30); do curl -s localhost:5001/health >/dev/null && curl -s localhost:5002/health >/dev/null && break; sleep 0.5; done
 "$PY" demo.py | tee evidence/demo_output.txt

@@ -1,11 +1,14 @@
 """Payment Service (port 5002). Supports a runtime-configurable delay for failure testing."""
-import json, logging, os, time, uuid
+import json, logging, os, sys, time, uuid
 from flask import Flask, request, jsonify, g, Response
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 
 SERVICE = "payment"
 app = Flask(__name__)
-logging.basicConfig(level=logging.INFO, format="%(message)s")
+os.makedirs("logs", exist_ok=True)
+logging.basicConfig(level=logging.INFO, format="%(message)s",
+                    handlers=[logging.StreamHandler(sys.stdout),
+                              logging.FileHandler(f"logs/{SERVICE}.log", encoding="utf-8")])
 log = logging.getLogger(SERVICE)
 logging.getLogger("werkzeug").setLevel(logging.WARNING)
 

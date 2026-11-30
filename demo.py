@@ -60,26 +60,54 @@ def trace(trace_id, logs_dir):
                     print(f"  {svc}.log: {line.rstrip()}")
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--logs-dir", default="logs")
-    args = ap.parse_args()
-
+def phase_success():
     print("Health:", requests.get(f"{CHECKOUT}/health").json(), requests.get(f"{PAYMENT}/health").json())
-
     run_phase("PHASE 1 - Normal operation", 5, "ok")
 
+
+def phase_failure():
     print("\n>>> Injecting 5s delay into Payment Service (Checkout timeout is 2s)")
     print("   ", requests.post(f"{PAYMENT}/admin/delay", json={"seconds": 5}).json())
     failed = run_phase("PHASE 2 - Payment delay (failure)", 3, "fail")
     print("\n  Checkout still running after timeouts:", requests.get(f"{CHECKOUT}/health").json())
+    return failed[0][2]
 
+
+def phase_recovery():
     print("\n>>> Removing Payment Service delay")
     print("   ", requests.post(f"{PAYMENT}/admin/delay", json={"seconds": 0}).json())
     time.sleep(4)  # let the delayed payment calls finish so their logs land
     run_phase("PHASE 3 - Recovery", 5, "recover")
 
-    trace(failed[0][2], args.logs_dir)
+
+def last_failed_trace(logs_dir):
+    """Most recent trace ID that Checkout logged as a payment timeout."""
+    with open(os.path.join(logs_dir, "checkout.log"), encoding="utf-8") as f:
+        ids = [json.loads(l)["trace_id"] for l in f if '"payment_timeout"' in l]
+    return ids[-1] if ids else None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--logs-dir", default="logs")
+    ap.add_argument("--phase", choices=["all", "success", "failure", "recovery", "trace"], default="all",
+                    help="run a single phase (handy for screenshots); default runs all of them")
+    ap.add_argument("--trace-id", help="trace ID to follow with --phase trace (default: last timeout)")
+    args = ap.parse_args()
+
+    if args.phase == "all":
+        phase_success()
+        failed_id = phase_failure()
+        phase_recovery()
+        trace(failed_id, args.logs_dir)
+    elif args.phase == "success":
+        phase_success()
+    elif args.phase == "failure":
+        phase_failure()
+    elif args.phase == "recovery":
+        phase_recovery()
+    else:
+        trace(args.trace_id or last_failed_trace(args.logs_dir), args.logs_dir)
 
 
 if __name__ == "__main__":

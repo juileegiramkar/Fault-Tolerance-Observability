@@ -1,5 +1,5 @@
 """Checkout Service (port 5001). Calls Payment with a timeout and propagates X-Trace-ID."""
-import json, logging, os, time, uuid
+import json, logging, os, sys, time, uuid
 import requests
 from flask import Flask, request, jsonify, g, Response
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
@@ -9,7 +9,10 @@ PAYMENT_URL = os.getenv("PAYMENT_URL", "http://127.0.0.1:5002")
 TIMEOUT = float(os.getenv("CHECKOUT_TIMEOUT_SECONDS", "2"))
 
 app = Flask(__name__)
-logging.basicConfig(level=logging.INFO, format="%(message)s")
+os.makedirs("logs", exist_ok=True)
+logging.basicConfig(level=logging.INFO, format="%(message)s",
+                    handlers=[logging.StreamHandler(sys.stdout),
+                              logging.FileHandler(f"logs/{SERVICE}.log", encoding="utf-8")])
 log = logging.getLogger(SERVICE)
 logging.getLogger("werkzeug").setLevel(logging.WARNING)
 

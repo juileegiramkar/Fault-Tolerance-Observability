@@ -1,31 +1,29 @@
- * Serving Flask app 'checkout_service'
- * Debug mode: off
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "checkout_started", "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec", "order_id": "ok-order-1", "amount": 49.99}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "request_completed", "trace_id": "6af40ab9-a2a0-4e6d-9fb8-aa7e5c1b5eec", "path": "/checkout", "status": 200, "latency_ms": 8.6, "outcome": "success"}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "checkout_started", "trace_id": "8be8320c-7f5a-4a4d-aeaf-57474c6ece7e", "order_id": "ok-order-2", "amount": 49.99}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "request_completed", "trace_id": "8be8320c-7f5a-4a4d-aeaf-57474c6ece7e", "path": "/checkout", "status": 200, "latency_ms": 30.4, "outcome": "success"}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "checkout_started", "trace_id": "2f2afa1c-4006-42c9-bcb5-90ae4fbdf318", "order_id": "ok-order-3", "amount": 49.99}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "request_completed", "trace_id": "2f2afa1c-4006-42c9-bcb5-90ae4fbdf318", "path": "/checkout", "status": 200, "latency_ms": 30.4, "outcome": "success"}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "checkout_started", "trace_id": "3350fa27-d423-4521-8034-a41ce75d1ca3", "order_id": "ok-order-4", "amount": 49.99}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "request_completed", "trace_id": "3350fa27-d423-4521-8034-a41ce75d1ca3", "path": "/checkout", "status": 200, "latency_ms": 28.1, "outcome": "success"}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "checkout_started", "trace_id": "6fe6a0e4-17b7-4ca0-baca-45d00693f15b", "order_id": "ok-order-5", "amount": 49.99}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "request_completed", "trace_id": "6fe6a0e4-17b7-4ca0-baca-45d00693f15b", "path": "/checkout", "status": 200, "latency_ms": 28.2, "outcome": "success"}
-{"ts": "2026-11-29T16:42:07", "service": "checkout", "event": "checkout_started", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "order_id": "fail-order-1", "amount": 49.99}
-{"ts": "2026-11-29T16:42:09", "service": "checkout", "event": "payment_timeout", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-1", "amount": 49.99}
-{"ts": "2026-11-29T16:42:09", "service": "checkout", "event": "request_completed", "trace_id": "325b9995-1d47-4b49-b022-7b87740efe51", "path": "/checkout", "status": 504, "latency_ms": 2025.2, "outcome": "failure"}
-{"ts": "2026-11-29T16:42:09", "service": "checkout", "event": "checkout_started", "trace_id": "de9c909a-922f-40c5-ad84-245b9387059e", "order_id": "fail-order-2", "amount": 49.99}
-{"ts": "2026-11-29T16:42:11", "service": "checkout", "event": "payment_timeout", "trace_id": "de9c909a-922f-40c5-ad84-245b9387059e", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-2", "amount": 49.99}
-{"ts": "2026-11-29T16:42:11", "service": "checkout", "event": "request_completed", "trace_id": "de9c909a-922f-40c5-ad84-245b9387059e", "path": "/checkout", "status": 504, "latency_ms": 2009.2, "outcome": "failure"}
-{"ts": "2026-11-29T16:42:11", "service": "checkout", "event": "checkout_started", "trace_id": "20f169ba-cd53-457e-afa3-6538830465a6", "order_id": "fail-order-3", "amount": 49.99}
-{"ts": "2026-11-29T16:42:13", "service": "checkout", "event": "payment_timeout", "trace_id": "20f169ba-cd53-457e-afa3-6538830465a6", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-3", "amount": 49.99}
-{"ts": "2026-11-29T16:42:13", "service": "checkout", "event": "request_completed", "trace_id": "20f169ba-cd53-457e-afa3-6538830465a6", "path": "/checkout", "status": 504, "latency_ms": 2010.3, "outcome": "failure"}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "checkout_started", "trace_id": "a769b15c-dbd1-4d4a-85c3-bc2b0bd6480f", "order_id": "recover-order-1", "amount": 49.99}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "request_completed", "trace_id": "a769b15c-dbd1-4d4a-85c3-bc2b0bd6480f", "path": "/checkout", "status": 200, "latency_ms": 4.7, "outcome": "success"}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "checkout_started", "trace_id": "bef5b904-8d26-407e-b4ee-aa898dfdd272", "order_id": "recover-order-2", "amount": 49.99}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "request_completed", "trace_id": "bef5b904-8d26-407e-b4ee-aa898dfdd272", "path": "/checkout", "status": 200, "latency_ms": 2.7, "outcome": "success"}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "checkout_started", "trace_id": "24ee8908-1ef9-43d6-a82c-b1bb1e6ecfc3", "order_id": "recover-order-3", "amount": 49.99}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "request_completed", "trace_id": "24ee8908-1ef9-43d6-a82c-b1bb1e6ecfc3", "path": "/checkout", "status": 200, "latency_ms": 3.3, "outcome": "success"}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "checkout_started", "trace_id": "f34215dd-a951-4ada-bb80-45643f11007e", "order_id": "recover-order-4", "amount": 49.99}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "request_completed", "trace_id": "f34215dd-a951-4ada-bb80-45643f11007e", "path": "/checkout", "status": 200, "latency_ms": 3.7, "outcome": "success"}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "checkout_started", "trace_id": "38e14b16-5bea-407c-8cbf-87bc8f51e376", "order_id": "recover-order-5", "amount": 49.99}
-{"ts": "2026-11-29T16:42:17", "service": "checkout", "event": "request_completed", "trace_id": "38e14b16-5bea-407c-8cbf-87bc8f51e376", "path": "/checkout", "status": 200, "latency_ms": 3.1, "outcome": "success"}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "checkout_started", "trace_id": "341f6fb4-0d09-4a33-aba2-0350a6cfb6c2", "order_id": "ok-order-1", "amount": 49.99}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "request_completed", "trace_id": "341f6fb4-0d09-4a33-aba2-0350a6cfb6c2", "path": "/checkout", "status": 200, "latency_ms": 27.4, "outcome": "success"}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "checkout_started", "trace_id": "8d87e0e4-206f-4e2d-86c3-b73a28af5db8", "order_id": "ok-order-2", "amount": 49.99}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "request_completed", "trace_id": "8d87e0e4-206f-4e2d-86c3-b73a28af5db8", "path": "/checkout", "status": 200, "latency_ms": 15.1, "outcome": "success"}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "checkout_started", "trace_id": "1398c26d-5a30-4f89-b0e4-c9640c212c7c", "order_id": "ok-order-3", "amount": 49.99}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "request_completed", "trace_id": "1398c26d-5a30-4f89-b0e4-c9640c212c7c", "path": "/checkout", "status": 200, "latency_ms": 13.9, "outcome": "success"}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "checkout_started", "trace_id": "ac119ad5-7872-4329-b79b-4e9e6e7c5f81", "order_id": "ok-order-4", "amount": 49.99}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "request_completed", "trace_id": "ac119ad5-7872-4329-b79b-4e9e6e7c5f81", "path": "/checkout", "status": 200, "latency_ms": 14.2, "outcome": "success"}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "checkout_started", "trace_id": "68632a85-0b9b-4e41-b41e-dfae69936115", "order_id": "ok-order-5", "amount": 49.99}
+{"ts": "2026-11-29T16:52:22", "service": "checkout", "event": "request_completed", "trace_id": "68632a85-0b9b-4e41-b41e-dfae69936115", "path": "/checkout", "status": 200, "latency_ms": 14.2, "outcome": "success"}
+{"ts": "2026-11-29T16:52:26", "service": "checkout", "event": "checkout_started", "trace_id": "ff43b7b7-e506-474e-be23-bbae911ce267", "order_id": "fail-order-1", "amount": 49.99}
+{"ts": "2026-11-29T16:52:28", "service": "checkout", "event": "payment_timeout", "trace_id": "ff43b7b7-e506-474e-be23-bbae911ce267", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-1", "amount": 49.99}
+{"ts": "2026-11-29T16:52:28", "service": "checkout", "event": "request_completed", "trace_id": "ff43b7b7-e506-474e-be23-bbae911ce267", "path": "/checkout", "status": 504, "latency_ms": 2024.2, "outcome": "failure"}
+{"ts": "2026-11-29T16:52:28", "service": "checkout", "event": "checkout_started", "trace_id": "184ee497-0fa5-474e-880d-4b155ea330c2", "order_id": "fail-order-2", "amount": 49.99}
+{"ts": "2026-11-29T16:52:30", "service": "checkout", "event": "payment_timeout", "trace_id": "184ee497-0fa5-474e-880d-4b155ea330c2", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-2", "amount": 49.99}
+{"ts": "2026-11-29T16:52:30", "service": "checkout", "event": "request_completed", "trace_id": "184ee497-0fa5-474e-880d-4b155ea330c2", "path": "/checkout", "status": 504, "latency_ms": 2012.3, "outcome": "failure"}
+{"ts": "2026-11-29T16:52:30", "service": "checkout", "event": "checkout_started", "trace_id": "3ba405ef-6cfe-440d-91d6-4c8932bcc0e9", "order_id": "fail-order-3", "amount": 49.99}
+{"ts": "2026-11-29T16:52:32", "service": "checkout", "event": "payment_timeout", "trace_id": "3ba405ef-6cfe-440d-91d6-4c8932bcc0e9", "level": "ERROR", "timeout_s": 2.0, "order_id": "fail-order-3", "amount": 49.99}
+{"ts": "2026-11-29T16:52:32", "service": "checkout", "event": "request_completed", "trace_id": "3ba405ef-6cfe-440d-91d6-4c8932bcc0e9", "path": "/checkout", "status": 504, "latency_ms": 2012.2, "outcome": "failure"}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "checkout_started", "trace_id": "07c9f795-de2f-4366-a034-47ec41ad2713", "order_id": "recover-order-1", "amount": 49.99}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "request_completed", "trace_id": "07c9f795-de2f-4366-a034-47ec41ad2713", "path": "/checkout", "status": 200, "latency_ms": 24.9, "outcome": "success"}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "checkout_started", "trace_id": "5978b64e-3661-4e22-b3db-08315a06223c", "order_id": "recover-order-2", "amount": 49.99}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "request_completed", "trace_id": "5978b64e-3661-4e22-b3db-08315a06223c", "path": "/checkout", "status": 200, "latency_ms": 26.1, "outcome": "success"}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "checkout_started", "trace_id": "1c317b32-1a17-438c-a149-23e58a760902", "order_id": "recover-order-3", "amount": 49.99}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "request_completed", "trace_id": "1c317b32-1a17-438c-a149-23e58a760902", "path": "/checkout", "status": 200, "latency_ms": 11.7, "outcome": "success"}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "checkout_started", "trace_id": "022dfb05-327b-42cb-8071-cc4e20f9a06e", "order_id": "recover-order-4", "amount": 49.99}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "request_completed", "trace_id": "022dfb05-327b-42cb-8071-cc4e20f9a06e", "path": "/checkout", "status": 200, "latency_ms": 28.1, "outcome": "success"}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "checkout_started", "trace_id": "95896e7d-ef2d-4147-af63-626c1b34e3d3", "order_id": "recover-order-5", "amount": 49.99}
+{"ts": "2026-11-29T16:52:39", "service": "checkout", "event": "request_completed", "trace_id": "95896e7d-ef2d-4147-af63-626c1b34e3d3", "path": "/checkout", "status": 200, "latency_ms": 29.6, "outcome": "success"}
